@@ -6,6 +6,8 @@ import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
   return {
+    // GitHub Pages project URL: /<repository-name>/
+    base: '/restaurant-website-showcase/',
     plugins: [
       react(),
       tailwindcss(),
