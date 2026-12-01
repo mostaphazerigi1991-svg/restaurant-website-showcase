@@ -15,8 +15,13 @@ export const SafeImage: React.FC<SafeImageProps> = ({
   fallbackTitle,
 }) => {
   const [failed, setFailed] = useState(false);
+  // Older Firestore records store root-relative Vite asset paths. On a GitHub Pages
+  // project site those paths must include the repository base URL.
+  const resolvedSrc = src?.startsWith('/src/assets/')
+    ? `${import.meta.env.BASE_URL}${src.slice(1)}`
+    : src;
 
-  if (failed || !src) {
+  if (failed || !resolvedSrc) {
     return (
       <div
         className={`flex flex-col items-center justify-center bg-gradient-to-br from-[#2A1118] via-[#3B1822] to-[#1B1114] text-[#FAF6F0] p-6 text-center ${className}`}
@@ -33,7 +38,7 @@ export const SafeImage: React.FC<SafeImageProps> = ({
 
   return (
     <img
-      src={src}
+      src={resolvedSrc}
       alt={alt}
       referrerPolicy="no-referrer"
       loading="lazy"
