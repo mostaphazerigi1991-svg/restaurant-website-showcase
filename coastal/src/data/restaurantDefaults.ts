@@ -1,12 +1,14 @@
 import { GalleryItem, MenuItem, RestaurantSettings } from '../types/restaurant';
 
+const assetUrl = (filename: string) => `${import.meta.env.BASE_URL}src/assets/images/${filename}`;
+
 export const RESTAURANT_IMAGES = {
-  hero: '/src/assets/images/restaurant_hero_dining_1796124791126.jpg',
-  lamb: '/src/assets/images/dish_lamb_gourmet_1796124791833.jpg',
-  seabass: '/src/assets/images/dish_grilled_seabass_1796124792144.jpg',
-  starters: '/src/assets/images/dish_artisanal_starters_1796124792875.jpg',
-  dessert: '/src/assets/images/dish_pistachio_dessert_1796124792549.jpg',
-  terrace: '/src/assets/images/restaurant_terrace_courtyard_1796124793222.jpg',
+  hero: assetUrl('restaurant_hero_dining_1796124791126.jpg'),
+  lamb: assetUrl('dish_lamb_gourmet_1796124791833.jpg'),
+  seabass: assetUrl('dish_grilled_seabass_1796124792144.jpg'),
+  starters: assetUrl('dish_artisanal_starters_1796124792875.jpg'),
+  dessert: assetUrl('dish_pistachio_dessert_1796124792549.jpg'),
+  terrace: assetUrl('restaurant_terrace_courtyard_1796124793222.jpg'),
 } as const;
 
 export const DEFAULT_RESTAURANT_SETTINGS: RestaurantSettings = {
