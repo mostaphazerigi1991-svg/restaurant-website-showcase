@@ -1,0 +1,8 @@
+{
+  "name": "Oran Coastal Hotel",
+  "description": "Luxury boutique hotel website for Oran, Algeria with multilingual support (FR/AR/EN), online booking requests, Google Maps integration, and staff management dashboard.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

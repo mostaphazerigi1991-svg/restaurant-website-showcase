@@ -1,0 +1,205 @@
+{
+  "entities": {
+    "RestaurantSettings": {
+      "title": "RestaurantSettings",
+      "description": "Editable restaurant identity, reservation phone number, hours, coordinates, and multilingual story.",
+      "type": "object",
+      "properties": {
+        "restaurantName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "taglineAr": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "taglineFr": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "taglineEn": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "reservationPhone": { "type": "string", "minLength": 1, "maxLength": 50 },
+        "whatsapp": { "type": "string", "minLength": 1, "maxLength": 50 },
+        "email": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "address": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "openingHours": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "seatingCapacity": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "cuisineType": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "instagramUrl": { "type": "string", "minLength": 0, "maxLength": 240 },
+        "facebookUrl": { "type": "string", "minLength": 0, "maxLength": 240 },
+        "tiktokUrl": { "type": "string", "minLength": 0, "maxLength": 240 },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "storyAr": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "storyFr": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "storyEn": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "restaurantName",
+        "taglineAr",
+        "taglineFr",
+        "taglineEn",
+        "reservationPhone",
+        "whatsapp",
+        "email",
+        "address",
+        "openingHours",
+        "seatingCapacity",
+        "cuisineType",
+        "lat",
+        "lng",
+        "storyAr",
+        "storyFr",
+        "storyEn",
+        "updatedAt"
+      ]
+    },
+    "MenuItem": {
+      "title": "MenuItem",
+      "description": "Restaurant dish or beverage item with multilingual descriptions, editable price, and availability.",
+      "type": "object",
+      "properties": {
+        "category": { "type": "string", "enum": ["starters", "mains", "grill", "desserts", "beverages"] },
+        "nameAr": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "nameFr": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "nameEn": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "descriptionAr": { "type": "string", "minLength": 1, "maxLength": 800 },
+        "descriptionFr": { "type": "string", "minLength": 1, "maxLength": 800 },
+        "descriptionEn": { "type": "string", "minLength": 1, "maxLength": 800 },
+        "price": { "type": "number" },
+        "currency": { "type": "string", "enum": ["DZD", "EUR", "USD"] },
+        "dietary": { "type": "array" },
+        "available": { "type": "boolean" },
+        "featured": { "type": "boolean" },
+        "imageUrl": { "type": "string", "minLength": 1, "maxLength": 450000 },
+        "sortOrder": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "category",
+        "nameAr",
+        "nameFr",
+        "nameEn",
+        "descriptionAr",
+        "descriptionFr",
+        "descriptionEn",
+        "price",
+        "currency",
+        "dietary",
+        "available",
+        "featured",
+        "imageUrl",
+        "sortOrder",
+        "updatedAt"
+      ]
+    },
+    "GalleryItem": {
+      "title": "GalleryItem",
+      "description": "Restaurant culinary and interior photography.",
+      "type": "object",
+      "properties": {
+        "category": { "type": "string", "enum": ["dining_room", "dishes", "terrace", "desserts", "kitchen"] },
+        "titleAr": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "titleFr": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "titleEn": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "captionAr": { "type": "string", "minLength": 0, "maxLength": 300 },
+        "captionFr": { "type": "string", "minLength": 0, "maxLength": 300 },
+        "captionEn": { "type": "string", "minLength": 0, "maxLength": 300 },
+        "imageUrl": { "type": "string", "minLength": 1, "maxLength": 450000 },
+        "sortOrder": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "category",
+        "titleAr",
+        "titleFr",
+        "titleEn",
+        "captionAr",
+        "captionFr",
+        "captionEn",
+        "imageUrl",
+        "sortOrder",
+        "updatedAt"
+      ]
+    },
+    "TableReservation": {
+      "title": "TableReservation",
+      "description": "Customer table reservation request pending restaurant confirmation.",
+      "type": "object",
+      "properties": {
+        "referenceCode": { "type": "string", "minLength": 4, "maxLength": 32, "pattern": "^[A-Z0-9-]+$" },
+        "date": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "timeSlot": { "type": "string", "minLength": 4, "maxLength": 10 },
+        "guests": { "type": "number" },
+        "seatingArea": { "type": "string", "enum": ["indoor", "terrace", "vip"] },
+        "customerName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "phone": { "type": "string", "minLength": 5, "maxLength": 40 },
+        "email": { "type": "string", "minLength": 0, "maxLength": 160 },
+        "notes": { "type": "string", "minLength": 0, "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["pending_confirmation", "confirmed", "seated", "completed", "cancelled"] },
+        "staffNotes": { "type": "string", "minLength": 0, "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "referenceCode",
+        "date",
+        "timeSlot",
+        "guests",
+        "seatingArea",
+        "customerName",
+        "phone",
+        "email",
+        "notes",
+        "status",
+        "staffNotes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ContactInquiry": {
+      "title": "ContactInquiry",
+      "description": "Guest contact or private event inquiry.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "email": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "phone": { "type": "string", "minLength": 0, "maxLength": 40 },
+        "subject": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "message": { "type": "string", "minLength": 5, "maxLength": 2000 },
+        "status": { "type": "string", "enum": ["new", "reviewed"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "email", "phone", "subject", "message", "status", "createdAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized restaurant staff user.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "role": { "type": "string", "enum": ["staff", "manager"] },
+        "addedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "role", "addedAt"]
+    }
+  },
+  "firestore": {
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/RestaurantSettings" },
+      "description": "Public restaurant profile and reservation phone number (`restaurant`)."
+    },
+    "/menuItems/{itemId}": {
+      "schema": { "$ref": "#/entities/MenuItem" },
+      "description": "Public restaurant culinary menu."
+    },
+    "/gallery/{itemId}": {
+      "schema": { "$ref": "#/entities/GalleryItem" },
+      "description": "Public restaurant photography gallery."
+    },
+    "/reservations/{reservationId}": {
+      "schema": { "$ref": "#/entities/TableReservation" },
+      "description": "Confidential customer table reservation requests; readable and manageable only by authorized restaurant staff."
+    },
+    "/inquiries/{inquiryId}": {
+      "schema": { "$ref": "#/entities/ContactInquiry" },
+      "description": "Confidential customer contact inquiries; readable and manageable only by authorized staff."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Authorized restaurant staff allowlist."
+    }
+  }
+}
