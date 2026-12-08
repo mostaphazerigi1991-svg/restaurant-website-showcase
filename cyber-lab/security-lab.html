@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مختبر اختبار الاختراق | Cyber Lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#07111f;color:#eef7ff;font-family:Tahoma,Arial,sans-serif}.wrap{max-width:980px;width:calc(100% - 28px);margin:auto}header{padding:20px 0;border-bottom:1px solid #2c4967}a{color:#09d6ad}.hero{text-align:center;padding:35px 0}.card{background:#142943;border:1px solid #2c4967;border-radius:15px;padding:18px;margin:16px 0}p{color:#b8c9dc;line-height:1.9}input{padding:11px;border-radius:8px;border:1px solid #42617e;background:#071626;color:white;max-width:100%;width:100%;margin:7px 0}button{padding:10px 15px;border:0;border-radius:8px;background:#09d6ad;color:#04251e;font-weight:bold;cursor:pointer;margin:6px 0}.result{background:#071626;padding:12px;border-radius:8px;min-height:42px;white-space:pre-wrap;overflow-wrap:anywhere}.warn{color:#ffd16b}.good{color:#09d6ad}code{color:#ffd16b;direction:ltr;display:inline-block}
+</style></head>
+<body><div class="wrap">
+<header><b>🛡️ CYBER LAB — مختبر الأمن السيبراني</b>　<a href="./index.html">العودة للألعاب</a></header>
+<section class="hero"><h1>مختبر اختبار الاختراق</h1><p>تدريبات محلية مبسطة. كل الأمثلة محاكاة داخل المتصفح ولا تتصل بمواقع أو قواعد بيانات حقيقية.</p></section>
+<section class="card"><h2>1) محاكاة SQL Injection</h2><p>جرّب تسجيل الدخول الوهمي. هذا المثال يوضح خطأ بناء استعلام SQL بدمج النصوص، ولا ينفذ أي SQL حقيقي.</p><label>اسم المستخدم</label><input id="sqluser" placeholder="مثلاً: admin"><label>كلمة المرور</label><input id="sqlpass" placeholder="جرّب كلمة عادية أو نصاً مثل ' OR '1'='1"><button id="sqlbtn">اختبر المحاكاة</button><div id="sqlout" class="result" aria-live="polite">النتيجة ستظهر هنا.</div><p class="good">الحماية: استخدم الاستعلامات المعلّمة (Prepared Statements) ولا تدمج مدخلات المستخدم داخل SQL.</p></section>
+<section class="card"><h2>2) فهم XSS بأمان</h2><p>اكتب نصاً أو وسماً HTML. سنعرضه كنص حرفي باستخدام textContent، حتى لا يتم تشغيل أي JavaScript.</p><input id="xssinput" placeholder="مثال: &lt;script&gt;alert(1)&lt;/script&gt;"><button id="xssbtn">اعرض المدخل بأمان</button><div id="xssout" class="result">المخرجات الآمنة ستظهر هنا.</div><p class="good">الحماية: ترميز المخرجات حسب السياق، وتجنب innerHTML مع مدخلات غير موثوقة.</p></section>
+<section class="card"><h2>3) فاحص قوة كلمة المرور</h2><p>اكتب كلمة مرور تجريبية لا تستخدمها في حساباتك الحقيقية. الفحص محلي ولا يرسل البيانات إلى أي جهة.</p><input id="pw" type="password" autocomplete="off" placeholder="كلمة مرور تجريبية"><button id="pwbtn">افحص القوة</button><div id="pwout" class="result">أدخل كلمة مرور تجريبية.</div></section>
+<section class="card"><h2>4) قائمة فحص أمان الموقع</h2><ul><li>استخدم HTTPS.</li><li>فعّل المصادقة متعددة العوامل للحسابات الإدارية.</li><li>خزّن كلمات المرور باستخدام خوارزمية مخصصة للتجزئة مثل Argon2 أو bcrypt.</li><li>تحقق من المدخلات على الخادم، ولا تعتمد على فحص المتصفح وحده.</li><li>حدّث المكتبات والبرمجيات باستمرار.</li><li>اختبر فقط الأنظمة التي تملكها أو لديك تصريح مكتوب لاختبارها.</li></ul></section>
+<footer><p>Cyber Lab — بيئة تعليمية تجريبية وليست أداة لفحص مواقع الآخرين.</p></footer>
+</div>
+<script>
+document.getElementById('sqlbtn').onclick=()=>{const u=document.getElementById('sqluser').value,p=document.getElementById('sqlpass').value,o=document.getElementById('sqlout');const looksLikeInjection=/(('|")\s*or\s*('|")?1('|")?\s*=\s*('|")?1)|--|;)/i.test(p);o.textContent=looksLikeInjection?'تم رصد نمط يشبه حقن SQL في المحاكاة. في تطبيق ضعيف قد يؤدي دمج المدخلات في الاستعلام إلى تجاوز التحقق.':'لم نرصد نمطاً شائعاً في هذه المحاكاة. تذكّر أن الفحص النصي ليس حماية حقيقية.';};
+document.getElementById('xssbtn').onclick=()=>{const v=document.getElementById('xssinput').value;document.getElementById('xssout').textContent='تم عرض النص بأمان دون تنفيذه:\n'+v;};
+document.getElementById('pwbtn').onclick=()=>{const v=document.getElementById('pw').value;let score=0;if(v.length>=12)score++;if(/[a-z]/.test(v)&&/[A-Z]/.test(v))score++;if(/[0-9]/.test(v))score++;if(/[^A-Za-z0-9]/.test(v))score++;const labels=['ضعيفة جداً','ضعيفة','متوسطة','جيدة','أقوى وفق هذا الفحص البسيط'];document.getElementById('pwout').textContent=v?'التقييم: '+labels[score]+' — لا تعتمد على هذا الفحص وحده.':'أدخل كلمة مرور تجريبية أولاً.';};
+</script></body></html>
