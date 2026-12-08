@@ -1,54 +1,19 @@
-<!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#080d1b">
-<title>Neon Arcade — لعبة الثعبان</title>
-<style>
-:root{--bg:#080d1b;--panel:#111c32;--line:#263a5d;--mint:#35f2bd;--blue:#65a9ff;--text:#eef5ff;--muted:#a7b7d1}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0,#162b4d,var(--bg) 65%);color:var(--text);font-family:system-ui,Arial,sans-serif;display:flex;justify-content:center;padding:24px 14px}
-main{width:min(100%,680px)}header{text-align:center;padding:12px 0 22px}header small{color:var(--mint);letter-spacing:4px;font-weight:800}h1{font-size:clamp(34px,7vw,54px);margin:8px 0}header p{color:var(--muted);margin:0}
-.panel{background:#111c32eF;border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:0 22px 70px #0006}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}.stat{background:#0a1427;border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}.stat span{display:block;color:var(--muted);font-size:12px}.stat b{font-size:22px;color:var(--mint)}
-canvas{width:100%;display:block;background:#081323;border:1px solid #28405f;border-radius:14px;aspect-ratio:1/1;touch-action:none}
-.actions{display:flex;gap:10px;margin-top:14px}.btn{flex:1;border:0;border-radius:12px;padding:13px 16px;font-weight:800;font-size:15px;cursor:pointer;background:var(--mint);color:#052219}.btn.alt{background:#1d3150;color:var(--text);border:1px solid #385477}.hint{text-align:center;color:var(--muted);font-size:13px;line-height:1.8;margin:14px 0 4px}
-.pad{display:grid;grid-template-columns:repeat(3,58px);grid-template-rows:repeat(2,48px);gap:7px;justify-content:center;margin:16px auto 0}.pad button{border:1px solid #385477;background:#1a2b47;color:white;border-radius:11px;font-size:20px;touch-action:manipulation}.pad .up{grid-column:2}.pad .left{grid-column:1;grid-row:2}.pad .down{grid-column:2;grid-row:2}.pad .right{grid-column:3;grid-row:2}
-footer{text-align:center;color:#7185a5;font-size:12px;padding:18px}
-@media(min-width:650px){.pad{display:none}}
-</style>
-</head>
-<body><main>
-<header><small>NEON ARCADE</small><h1>🐍 لعبة الثعبان</h1><p>اجمع النقاط، تجنّب الاصطدام، وحطّم رقمك القياسي!</p></header>
-<section class="panel">
-<div class="stats"><div class="stat"><span>النقاط</span><b id="score">0</b></div><div class="stat"><span>أفضل نتيجة</span><b id="best">0</b></div><div class="stat"><span>الحالة</span><b id="state" style="font-size:15px">جاهز</b></div></div>
-<canvas id="game" width="480" height="480" aria-label="لوحة لعبة الثعبان"></canvas>
-<div class="actions"><button class="btn" id="start">ابدأ اللعب</button><button class="btn alt" id="pause">إيقاف مؤقت</button></div>
-<div class="pad" aria-label="أزرار التحكم"><button class="up" data-dir="up">▲</button><button class="left" data-dir="left">◀</button><button class="down" data-dir="down">▼</button><button class="right" data-dir="right">▶</button></div>
-<p class="hint">التحكم: الأسهم أو W A S D على الكمبيوتر، والأزرار على الهاتف. اضغط مسافة للإيقاف المؤقت.</p>
-</section>
-<footer>Neon Arcade · لعبة مجانية تعمل مباشرة في المتصفح</footer>
-</main>
-<script>
-(()=>{const canvas=document.getElementById('game'),ctx=canvas.getContext('2d'),N=24,C=20;
-const scoreEl=document.getElementById('score'),bestEl=document.getElementById('best'),stateEl=document.getElementById('state');
-let snake,food,dir,nextDir,score,timer=null,playing=false,paused=false;
-let best=Number(localStorage.getItem('neonSnakeBest')||0);bestEl.textContent=best;
-function randomFood(){let p;do{p={x:Math.floor(Math.random()*N),y:Math.floor(Math.random()*N)}}while(snake.some(s=>s.x===p.x&&s.y===p.y));return p}
-function reset(){snake=[{x:11,y:12},{x:10,y:12},{x:9,y:12}];dir={x:1,y:0};nextDir=dir;score=0;food=randomFood();scoreEl.textContent=0;draw();stateEl.textContent='جاهز'}
-function draw(){ctx.fillStyle='#081323';ctx.fillRect(0,0,480,480);ctx.strokeStyle='#14243b';ctx.lineWidth=1;for(let i=0;i<=N;i++){ctx.beginPath();ctx.moveTo(i*C,0);ctx.lineTo(i*C,480);ctx.stroke();ctx.beginPath();ctx.moveTo(0,i*C);ctx.lineTo(480,i*C);ctx.stroke()}
-ctx.fillStyle='#ff5d8f';ctx.shadowColor='#ff5d8f';ctx.shadowBlur=16;ctx.beginPath();ctx.arc(food.x*C+10,food.y*C+10,7,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
-snake.forEach((s,i)=>{ctx.fillStyle=i===0?'#35f2bd':'#1cae9b';ctx.shadowColor='#35f2bd';ctx.shadowBlur=i===0?12:3;ctx.beginPath();ctx.roundRect(s.x*C+2,s.y*C+2,C-4,C-4,6);ctx.fill()});ctx.shadowBlur=0;
-if(!playing){ctx.fillStyle='#06101dcc';ctx.fillRect(0,0,480,480);ctx.fillStyle='#eef5ff';ctx.textAlign='center';ctx.font='bold 25px system-ui';ctx.fillText(score?'انتهت اللعبة!':'هل أنت مستعد؟',240,225);ctx.font='16px system-ui';ctx.fillStyle='#a7b7d1';ctx.fillText(score?'اضغط ابدأ للمحاولة مجدداً':'اضغط ابدأ للانطلاق',240,260)}}
-function end(){stop();playing=false;paused=false;stateEl.textContent='انتهت';if(score>best){best=score;localStorage.setItem('neonSnakeBest',best);bestEl.textContent=best}draw()}
-function stop(){if(timer){clearInterval(timer);timer=null}}
-function tick(){dir=nextDir;const head={x:snake[0].x+dir.x,y:snake[0].y+dir.y};if(head.x<0||head.x>=N||head.y<0||head.y>=N||snake.some((s,i)=>i>0&&s.x===head.x&&s.y===head.y)){end();return}snake.unshift(head);if(head.x===food.x&&head.y===food.y){score+=10;scoreEl.textContent=score;food=randomFood()}else snake.pop();draw()}
-function start(){if(playing&&!paused)return;stop();if(!playing)reset();playing=true;paused=false;stateEl.textContent='يلعب';timer=setInterval(tick,115);draw()}
-function pause(){if(!playing)return;if(paused){paused=false;stateEl.textContent='يلعب';timer=setInterval(tick,115)}else{paused=true;stop();stateEl.textContent='متوقف'}}
-function change(d){const map={up:{x:0,y:-1},down:{x:0,y:1},left:{x:-1,y:0},right:{x:1,y:0}};const v=map[d];if(v&&!(v.x===-dir.x&&v.y===-dir.y))nextDir=v}
-document.getElementById('start').onclick=start;document.getElementById('pause').onclick=pause;
-document.querySelectorAll('[data-dir]').forEach(b=>b.addEventListener('click',()=>change(b.dataset.dir)));
-document.addEventListener('keydown',e=>{const k=e.key.toLowerCase(),m={arrowup:'up',w:'up',arrowdown:'down',s:'down',arrowleft:'left',a:'left',arrowright:'right',d:'right'};if(m[k]){e.preventDefault();change(m[k])}if(e.code==='Space'){e.preventDefault();pause()}});
-reset();
-})();
-</script></body></html>
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080d1b"><title>Neon Arcade — 15 لعبة مجانية</title><style>
+:root{--bg:#080d1b;--panel:#111c32;--line:#294263;--mint:#35f2bd;--text:#eef5ff;--muted:#a7b7d1}*{box-sizing:border-box}body{margin:0;padding:26px 14px;background:radial-gradient(ellipse at 50% 0,#172e50,var(--bg) 65%);color:var(--text);font-family:system-ui,Arial,sans-serif}main{width:min(100%,1050px);margin:auto}header{text-align:center;padding:28px 0}small{color:var(--mint);letter-spacing:4px;font-weight:bold}h1{font-size:clamp(36px,7vw,58px);margin:12px}header p{color:var(--muted);line-height:1.9}.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}.card{display:block;text-decoration:none;text-align:center;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px;color:var(--text);transition:.2s}.card:hover{border-color:var(--mint);transform:translateY(-4px);box-shadow:0 12px 32px #0005}.emoji{font-size:38px}.card h2{font-size:18px;margin:10px 0}.card p{color:var(--muted);font-size:13px;margin:0}footer{text-align:center;color:#7185a5;padding:26px;font-size:12px}
+</style></head><body><main><header><small>NEON ARCADE</small><h1>🕹️ صالة الألعاب</h1><p>15 لعبة مجانية في مكان واحد! اختر لعبتك، تحدَّ أصدقاءك، وحطّم أرقامك القياسية.</p></header><section class="games">
+<a class="card" href="snake/"><div class="emoji">🐍</div><h2>لعبة الثعبان</h2><p>اجمع الطعام وتجنب الاصطدام</p></a>
+<a class="card" href="games.html#xo"><div class="emoji">⭕</div><h2>إكس أو</h2><p>تغلب على صديقك</p></a>
+<a class="card" href="games.html#memory"><div class="emoji">🧠</div><h2>لعبة الذاكرة</h2><p>اعثر على الأزواج المتطابقة</p></a>
+<a class="card" href="games.html#rps"><div class="emoji">✊</div><h2>حجر ورقة مقص</h2><p>تحدى الكمبيوتر</p></a>
+<a class="card" href="games.html#guess"><div class="emoji">🔢</div><h2>خمن الرقم</h2><p>اكتشف الرقم السري</p></a>
+<a class="card" href="games.html#reaction"><div class="emoji">⚡</div><h2>سرعة الاستجابة</h2><p>اختبر سرعة رد فعلك</p></a>
+<a class="card" href="games.html#click"><div class="emoji">🖱️</div><h2>تحدي النقر</h2><p>كم نقرة في عشر ثوان؟</p></a>
+<a class="card" href="games.html#math"><div class="emoji">➗</div><h2>تحدي الحساب</h2><p>حل المسائل بسرعة</p></a>
+<a class="card" href="games.html#color"><div class="emoji">🎨</div><h2>اختبار الألوان</h2><p>اختر اللون الصحيح</p></a>
+<a class="card" href="games.html#mole"><div class="emoji">🐹</div><h2>اضرب الخلد</h2><p>اضغط على الخلد بسرعة</p></a>
+<a class="card" href="games.html#coin"><div class="emoji">🪙</div><h2>رمي العملة</h2><p>وجه أم كتابة؟</p></a>
+<a class="card" href="games.html#dice"><div class="emoji">🎲</div><h2>رمي النرد</h2><p>ارم النرد واختبر حظك</p></a>
+<a class="card" href="games.html#typing"><div class="emoji">⌨️</div><h2>تحدي الكتابة</h2><p>اكتب العبارة بسرعة</p></a>
+<a class="card" href="games.html#pong"><div class="emoji">🏓</div><h2>بينغ بونغ</h2><p>صد الكرة بالمضرب</p></a>
+<a class="card" href="games.html#maze"><div class="emoji">🧩</div><h2>المتاهة</h2><p>اعثر على طريق الهدف</p></a>
+</section><footer>Neon Arcade · 15 لعبة تعمل مباشرة في متصفحك</footer></main></body></html>
