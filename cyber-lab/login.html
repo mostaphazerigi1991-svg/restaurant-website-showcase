@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>تسجيل الدخول | Cyber Lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#07111f;color:#eef7ff;font-family:Tahoma,Arial,sans-serif;padding:18px}
+main{width:min(440px,100%);background:#142943;border:1px solid #2c4967;border-radius:18px;padding:25px}
+h1{color:#09d6ad}p{color:#a9bdd4;line-height:1.8}label{display:block;margin:16px 0 7px}
+input{width:100%;padding:13px;border-radius:9px;border:1px solid #42617e;background:#071626;color:white;font-size:16px}
+button{width:100%;margin-top:14px;padding:13px;border:0;border-radius:9px;background:#09d6ad;color:#04251e;font-weight:bold;font-size:16px;cursor:pointer}
+button:disabled{opacity:.5;cursor:wait}.msg{margin-top:14px;line-height:1.8}.back{display:inline-block;margin-top:18px;color:#09d6ad}
+.note{padding:12px;background:#332a19;color:#ffe2a6;border-radius:9px;font-size:13px}
+</style>
+</head>
+<body><main>
+<h1>🔐 حساب Cyber Lab</h1>
+<p>أدخل بريدك الإلكتروني. سنرسل إليك رمز تحقق لمرة واحدة، ثم أدخل الرمز لإكمال تسجيل الدخول.</p>
+<div class="note">إعداد الربط مطلوب مرة واحدة: ضع رابط مشروع Supabase ومفتاح anon/public في الإعدادات أسفل الصفحة. لا تضع service_role key هنا أبداً.</div>
+<label for="email">البريد الإلكتروني</label><input id="email" type="email" autocomplete="email" placeholder="name@example.com">
+<button id="send">إرسال رمز التحقق</button>
+<div id="otpBox" hidden><label for="otp">رمز التحقق المرسل إلى بريدك</label><input id="otp" inputmode="numeric" autocomplete="one-time-code" placeholder="أدخل الرمز"><button id="verify">تأكيد الرمز وتسجيل الدخول</button></div>
+<div class="msg" id="msg" role="status" aria-live="polite"></div>
+<a class="back" href="./index.html">العودة إلى المختبر ←</a>
+</main>
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+// إعدادات مشروع Supabase — استبدل القيمتين من Project Settings > API.
+const SUPABASE_URL = 'YOUR_SUPABASE_PROJECT_URL';
+const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_PUBLIC_KEY';
+
+const msg=document.getElementById('msg'), send=document.getElementById('send'), verify=document.getElementById('verify');
+const emailEl=document.getElementById('email'), otpEl=document.getElementById('otp'), otpBox=document.getElementById('otpBox');
+const configured=SUPABASE_URL.startsWith('https://') && !SUPABASE_URL.includes('YOUR_') && !SUPABASE_ANON_KEY.includes('YOUR_');
+let supabase=null;
+if(configured) supabase=createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+else msg.textContent='لم يتم ربط خدمة إرسال البريد بعد. أضف رابط Supabase ومفتاح anon/public في هذا الملف أولاً.';
+
+send.addEventListener('click',async()=>{
+ const email=emailEl.value.trim();
+ if(!configured){msg.textContent='الإعداد ناقص: نحتاج رابط مشروع Supabase ومفتاح anon/public.';return}
+ if(!emailEl.checkValidity()||!email){msg.textContent='أدخل بريداً إلكترونياً صحيحاً.';return}
+ send.disabled=true;msg.textContent='جارٍ طلب إرسال الرمز...';
+ const {error}=await supabase.auth.signInWithOtp({email,options:{shouldCreateUser:true}});
+ send.disabled=false;
+ if(error){msg.textContent='تعذر إرسال الرسالة: '+error.message;return}
+ otpBox.hidden=false;msg.textContent='تم قبول طلب الإرسال من Supabase. افحص الوارد والرسائل غير المرغوب فيها.';
+});
+verify.addEventListener('click',async()=>{
+ const email=emailEl.value.trim(), token=otpEl.value.trim();
+ if(!token){msg.textContent='أدخل رمز التحقق.';return}
+ verify.disabled=true;msg.textContent='جارٍ التحقق...';
+ const {data,error}=await supabase.auth.verifyOtp({email,token,type:'email'});
+ verify.disabled=false;
+ if(error){msg.textContent='فشل التحقق: '+error.message;return}
+ msg.textContent='تم تسجيل الدخول بنجاح. مرحباً بك في Cyber Lab!';
+});
+</script></body></html>
