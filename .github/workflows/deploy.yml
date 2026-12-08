@@ -42,6 +42,11 @@ jobs:
           mkdir -p coastal/dist/arcade
           cp -R arcade/. coastal/dist/arcade/
 
+      - name: Add Cyber Lab games
+        run: |
+          mkdir -p coastal/dist/cyber-lab
+          cp -R cyber-lab/. coastal/dist/cyber-lab/
+
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
